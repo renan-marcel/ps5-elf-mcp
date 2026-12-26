@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ps5-elf-mcp · PS5 ELF/SELF/NID Auditor</title>
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;background:#070b14;color:#f1f5f9;margin:0;padding:2rem}
+    .wrap{max-width:860px;margin:0 auto}
+    h1{margin:0 0 .4rem;color:#38bdf8}
+    p{color:#94a3b8}
+    .card{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:1.25rem;margin-top:1rem}
+    input{background:#020617;border:1px solid #334155;color:#f8fafc;padding:.6rem .8rem;border-radius:8px;width:68%}
+    button{background:#0284c7;color:#fff;border:0;padding:.62rem 1.1rem;border-radius:8px;font-weight:600;cursor:pointer;margin-left:.4rem}
+    pre{background:#020617;padding:1rem;border-radius:10px;overflow:auto;color:#7dd3fc;font-size:.88rem}
+    ul{color:#cbd5e1;line-height:1.8}
+    code{color:#7dd3fc}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>ps5-elf-mcp</h1>
+    <p>Pure-Rust static ELF64 / PS5 SELF auditor, Sony NID calculator &amp; build bloat differ. Streamable HTTP endpoint: <code>/mcp</code>.</p>
+    <div class="card">
+      <h3>Live PS5 NID Calculator &amp; Resolver</h3>
+      <input id="q" placeholder="sceKernelGetDirectMemorySize or 11-char NID" value="sceKernelGetDirectMemorySize" />
+      <button onclick="lookup()">Lookup</button>
+      <pre id="out">Click Lookup to compute or resolve a Sony PS5 NID.</pre>
+    </div>
+    <div class="card">
+      <h3>Exposed MCP Tools (6)</h3>
+      <ul>
+        <li><code>ps5_elf_audit_sections</code> — .text/.rodata/.data/.bss budgets, PT_LOAD &amp; zero-heap checks</li>
+        <li><code>ps5_elf_list_imports</code> — DT_NEEDED libraries &amp; NID-resolved undefined symbols</li>
+        <li><code>ps5_elf_check_fw_compat</code> — FW 1.00–14.42 compatibility &amp; HV/XOM checks</li>
+        <li><code>ps5_elf_compare_builds</code> — section &amp; symbol bloat diff across two builds</li>
+        <li><code>ps5_elf_nid_lookup</code> — bidirectional Sony PS5 NID computation &amp; lookup</li>
+        <li><code>ps5_elf_inspect_self</code> — PS5 SELF (<code>0x1D3D154F</code>) header &amp; segment table</li>
+      </ul>
+    </div>
+  </div>
+  <script>
+    async function lookup(){
+      const q = document.getElementById('q').value.trim();
+      const res = await fetch('/api/nid?q=' + encodeURIComponent(q));
+      document.getElementById('out').textContent = JSON.stringify(await res.json(), null, 2);
+    }
+  </script>
+</body>
+</html>
